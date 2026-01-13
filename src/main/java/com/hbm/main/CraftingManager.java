@@ -118,7 +118,7 @@ public class CraftingManager {
 		addRecipeAuto(DictFrame.fromOne(ModItems.circuit, EnumCircuitType.PCB), new Object[] { "I", "P", 'I', ModItems.plate_polymer, 'P', CU.plate() });
 		addRecipeAuto(DictFrame.fromOne(ModItems.circuit, EnumCircuitType.PCB, 4), new Object[] { "I", "P", 'I', ModItems.plate_polymer, 'P', GOLD.plate() });
 		addRecipeAuto(DictFrame.fromOne(ModItems.circuit, EnumCircuitType.CONTROLLER_CHASSIS), new Object[] { "PPP", "CBB", "PPP", 'P', ANY_PLASTIC.ingot(), 'C', ModItems.crt_display, 'B', DictFrame.fromOne(ModItems.circuit, EnumCircuitType.PCB) });
-		
+
 		if(!GeneralConfig.enable528) {
 			addRecipeAuto(DictFrame.fromOne(ModItems.circuit, EnumCircuitType.CHIP), new Object[] { "I", "S", "W", 'I', ModItems.plate_polymer, 'S', DictFrame.fromOne(ModItems.circuit, EnumCircuitType.SILICON), 'W', CU.wireFine() });
 			addRecipeAuto(DictFrame.fromOne(ModItems.circuit, EnumCircuitType.CHIP), new Object[] { "I", "S", "W", 'I', ModItems.plate_polymer, 'S', DictFrame.fromOne(ModItems.circuit, EnumCircuitType.SILICON), 'W', GOLD.wireFine() });
@@ -208,6 +208,12 @@ public class CraftingManager {
 
 		addShapelessAuto(new ItemStack(ModItems.powder_poison), new Object[] { DictFrame.fromOne(ModBlocks.plant_flower, EnumFlowerType.NIGHTSHADE) });
 		addShapelessAuto(new ItemStack(ModItems.syringe_metal_stimpak), new Object[] { ModItems.syringe_metal_empty, Items.carrot, DictFrame.fromOne(ModBlocks.plant_flower, EnumFlowerType.FOXGLOVE) }); //xander root and broc flower
+
+		// Blood syringe and sample transfer recipes
+		GameRegistry.addRecipe(new com.hbm.inventory.recipes.SyringeSampleRecipe(com.hbm.inventory.recipes.SyringeSampleRecipe.RecipeType.BLOOD_TO_FULL));
+		GameRegistry.addRecipe(new com.hbm.inventory.recipes.SyringeSampleRecipe(com.hbm.inventory.recipes.SyringeSampleRecipe.RecipeType.INFECTED_TO_SEED));
+		GameRegistry.addRecipe(new com.hbm.inventory.recipes.SyringeSampleRecipe(com.hbm.inventory.recipes.SyringeSampleRecipe.RecipeType.FULL_TO_BLOOD));
+
 		addShapelessAuto(new ItemStack(ModItems.pill_herbal), new Object[] { COAL.dust(), Items.poisonous_potato, Items.nether_wart, DictFrame.fromOne(ModBlocks.plant_flower, EnumFlowerType.FOXGLOVE) });
 		addShapelessAuto(DictFrame.fromOne(ModItems.plant_item, EnumPlantType.ROPE, 1), new Object[] { Items.string, Items.string, Items.string });
 		addRecipeAuto(DictFrame.fromOne(ModItems.plant_item, EnumPlantType.ROPE, 4), new Object[] { "W", "W", "W", 'W', DictFrame.fromOne(ModBlocks.plant_flower, EnumFlowerType.WEED) });
@@ -663,7 +669,7 @@ public class CraftingManager {
 		for(int i = 1; i < Fluids.getAll().length; ++i) {
 			ItemStack id = new ItemStack(ModItems.fluid_identifier_multi, 1, i);
 			ItemFluidIDMulti.setType(id, Fluids.fromID(i), true);
-			
+
 			addShapelessAuto(new ItemStack(ModItems.fluid_duct, 1, i), new Object[] { new ItemStack(ModBlocks.fluid_duct_neo, 1), id });
 
 			addShapelessAuto(new ItemStack(ModItems.fluid_duct, 8, i),

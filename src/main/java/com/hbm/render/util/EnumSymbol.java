@@ -8,11 +8,12 @@ public enum EnumSymbol {
 	ASPHYXIANT(195, 185),
 	CROYGENIC(134, 185),
 	ANTIMATTER(73, 185),
-	OXIDIZER(12, 185);
-	
+	OXIDIZER(12, 185),
+	BIOHAZARD(195, 2); // Using same coords as radiation for now
+
 	public int x;
 	public int y;
-	
+
 	private EnumSymbol(int x, int y) {
 		this.x = x;
 		this.y = y;

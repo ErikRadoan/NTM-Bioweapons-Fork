@@ -193,6 +193,11 @@ public class ClientProxy extends ServerProxy {
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityDecoPoleSatelliteReceiver.class, new RenderPoleSatelliteReceiver());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityDecoBlock.class, new RenderDecoBlock());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBroadcaster.class, new RenderDecoBlock());
+		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityIlluminaSequencer.class, new RenderIlluminaSequencer());
+		ClientRegistry.bindTileEntitySpecialRenderer(com.hbm.tileentity.machine.TileEntityServerRack.class, new com.hbm.render.tileentity.RenderServerRack());
+		ClientRegistry.bindTileEntitySpecialRenderer(com.hbm.tileentity.machine.TileEntityCellCultureIncubator.class, new com.hbm.render.tileentity.RenderCellCultureIncubator());
+		ClientRegistry.bindTileEntitySpecialRenderer(com.hbm.tileentity.machine.TileEntityDNASynthesizer.class, new com.hbm.render.tileentity.RenderDNASynthesizer());
+		ClientRegistry.bindTileEntitySpecialRenderer(com.hbm.tileentity.machine.TileEntityPhysicalMutagenesisIrradiator.class, new com.hbm.render.tileentity.RenderPhysicalMutagenesisIrradiator());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityGeiger.class, new RenderDecoBlock());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRadioRec.class, new RenderDecoBlock());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRadiobox.class, new RenderDecoBlock());
@@ -2076,3 +2081,5 @@ public class ClientProxy extends ServerProxy {
 		return color;
 	}
 }
+
+

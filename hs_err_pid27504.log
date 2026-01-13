@@ -1,0 +1,230 @@
+#
+# There is insufficient memory for the Java Runtime Environment to continue.
+# Native memory allocation (malloc) failed to allocate 68656 bytes for Chunk::new
+# Possible reasons:
+#   The system is out of physical RAM or swap space
+#   The process is running with CompressedOops enabled, and the Java Heap may be blocking the growth of the native heap
+# Possible solutions:
+#   Reduce memory load on the system
+#   Increase physical memory or swap space
+#   Check if swap backing store is full
+#   Decrease Java heap size (-Xmx/-Xms)
+#   Decrease number of Java threads
+#   Decrease Java thread stack sizes (-Xss)
+#   Set larger code cache with -XX:ReservedCodeCacheSize=
+#   JVM is running with Zero Based Compressed Oops mode in which the Java heap is
+#     placed in the first 32GB address space. The Java Heap base address is the
+#     maximum limit for the native heap growth. Please use -XX:HeapBaseMinAddress
+#     to set the Java Heap base and to place the Java Heap above 32GB virtual address.
+# This output file may be truncated or incomplete.
+#
+#  Out of Memory Error (allocation.cpp:389), pid=27504, tid=0x00000000000026c4
+#
+# JRE version: OpenJDK Runtime Environment (8.0_472-b08) (build 1.8.0_472-b08)
+# Java VM: OpenJDK 64-Bit Server VM (25.472-b08 mixed mode windows-amd64 compressed oops)
+# Failed to write core dump. Minidumps are not enabled by default on client versions of Windows
+#
+
+---------------  T H R E A D  ---------------
+
+Current thread (0x000001ca4766c000):  JavaThread "C2 CompilerThread1" daemon [_thread_in_native, id=9924, stack(0x000000c699200000,0x000000c699300000)]
+
+Stack: [0x000000c699200000,0x000000c699300000]
+[error occurred during error reporting (printing stack bounds), id 0xc0000005]
+
+Native frames: (J=compiled Java code, j=interpreted, Vv=VM code, C=native code)
+
+
+Current CompileTask:
+C2:  50776 1341       4       org.fusesource.jansi.Ansi::flushAttributes (94 bytes)
+
+
+---------------  P R O C E S S  ---------------
+
+Java Threads: ( => current thread )
+  0x000001ca4a8eb800 JavaThread "forward input" [_thread_blocked, id=27452, stack(0x000000c699a00000,0x000000c699b00000)]
+  0x000001ca4a830800 JavaThread "DisconnectableInputStream source reader" daemon [_thread_in_native, id=25188, stack(0x000000c699900000,0x000000c699a00000)]
+  0x000001ca4a71c800 JavaThread "pool-1-thread-1" [_thread_blocked, id=7472, stack(0x000000c699700000,0x000000c699800000)]
+  0x000001ca4769d800 JavaThread "Service Thread" daemon [_thread_blocked, id=26848, stack(0x000000c699500000,0x000000c699600000)]
+  0x000001ca47679000 JavaThread "C1 CompilerThread3" daemon [_thread_blocked, id=26860, stack(0x000000c699400000,0x000000c699500000)]
+  0x000001ca4766e800 JavaThread "C2 CompilerThread2" daemon [_thread_blocked, id=26872, stack(0x000000c699300000,0x000000c699400000)]
+=>0x000001ca4766c000 JavaThread "C2 CompilerThread1" daemon [_thread_in_native, id=9924, stack(0x000000c699200000,0x000000c699300000)]
+  0x000001ca47673000 JavaThread "C2 CompilerThread0" daemon [_thread_blocked, id=17540, stack(0x000000c699100000,0x000000c699200000)]
+  0x000001ca47667800 JavaThread "Attach Listener" daemon [_thread_blocked, id=8204, stack(0x000000c699000000,0x000000c699100000)]
+  0x000001ca47666800 JavaThread "Signal Dispatcher" daemon [_thread_blocked, id=14520, stack(0x000000c698f00000,0x000000c699000000)]
+  0x000001ca47637000 JavaThread "Finalizer" daemon [_thread_blocked, id=18336, stack(0x000000c698e00000,0x000000c698f00000)]
+  0x000001ca47630800 JavaThread "Reference Handler" daemon [_thread_blocked, id=8984, stack(0x000000c698d00000,0x000000c698e00000)]
+  0x000001ca2c92a000 JavaThread "main" [_thread_in_native, id=15352, stack(0x000000c698100000,0x000000c698200000)]
+
+Other Threads:
+  0x000001ca47608800 VMThread [stack: 0x000000c698c00000,0x000000c698d00000] [id=23492]
+  0x000001ca4769e800 WatcherThread [stack: 0x000000c699600000,0x000000c699700000] [id=26844]
+
+VM state:not at safepoint (normal execution)
+
+VM Mutex/Monitor currently owned by a thread: None
+
+heap address: 0x00000006c2400000, size: 4060 MB, Compressed Oops mode: Zero based, Oop shift amount: 3
+Narrow klass base: 0x0000000000000000, Narrow klass shift: 3
+Compressed class space size: 1073741824 Address: 0x00000007c0000000
+
+Heap:
+ PSYoungGen      total 75776K, used 44231K [0x000000076b700000, 0x0000000770b80000, 0x00000007c0000000)
+  eden space 65024K, 68% used [0x000000076b700000,0x000000076e231d70,0x000000076f680000)
+  from space 10752K, 0% used [0x0000000770100000,0x0000000770100000,0x0000000770b80000)
+  to   space 10752K, 0% used [0x000000076f680000,0x000000076f680000,0x0000000770100000)
+ ParOldGen       total 173568K, used 0K [0x00000006c2400000, 0x00000006ccd80000, 0x000000076b700000)
+  object space 173568K, 0% used [0x00000006c2400000,0x00000006c2400000,0x00000006ccd80000)
+ Metaspace       used 11180K, capacity 11524K, committed 11648K, reserved 1058816K
+  class space    used 1480K, capacity 1624K, committed 1664K, reserved 1048576K
+
+Card table byte_map: [0x000001ca3d740000,0x000001ca3df30000] byte_map_base: 0x000001ca3a12e000
+
+Marking Bits: (ParMarkBitMap*) 0x000000005e0df940
+ Begin Bits: [0x000001ca3e480000, 0x000001ca423f0000)
+ End Bits:   [0x000001ca423f0000, 0x000001ca46360000)
+
+Polling page: 0x000001ca2cb60000
+
+CodeCache: size=245760Kb used=4210Kb max_used=4223Kb free=241549Kb
+ bounds [0x000001ca2e380000, 0x000001ca2e7b0000, 0x000001ca3d380000]
+ total_blobs=1697 nmethods=1339 adapters=271
+ compilation: enabled
+
+Compilation events (10 events):
+Event: 42.764 Thread 0x000001ca47679000 nmethod 1336 0x000001ca2e79a290 code [0x000001ca2e79a460, 0x000001ca2e79ab50]
+Event: 42.764 Thread 0x000001ca47679000 1337       3       org.gradle.internal.logging.console.AnsiConsole::redraw (64 bytes)
+Event: 42.764 Thread 0x000001ca47679000 nmethod 1337 0x000001ca2e79ae10 code [0x000001ca2e79afa0, 0x000001ca2e79b320]
+Event: 43.373 Thread 0x000001ca4766e800 1338 %     4       sun.nio.cs.SingleByte$Encoder::encodeArrayLoop @ 88 (236 bytes)
+Event: 43.388 Thread 0x000001ca4766e800 nmethod 1338% 0x000001ca2e79ea90 code [0x000001ca2e79ec20, 0x000001ca2e79f598]
+Event: 44.364 Thread 0x000001ca47673000 1339 %     4       java.io.FilterOutputStream::write @ 28 (51 bytes)
+Event: 44.374 Thread 0x000001ca47673000 nmethod 1339% 0x000001ca2e79bed0 code [0x000001ca2e79c060, 0x000001ca2e79cd88]
+Event: 50.566 Thread 0x000001ca47679000 1340       3       org.gradle.internal.logging.sink.GroupingProgressLogEventGenerator$OperationGroup::shouldForward (38 bytes)
+Event: 50.566 Thread 0x000001ca47679000 nmethod 1340 0x000001ca2e79b950 code [0x000001ca2e79bac0, 0x000001ca2e79bdf0]
+Event: 50.765 Thread 0x000001ca4766c000 1341       4       org.fusesource.jansi.Ansi::flushAttributes (94 bytes)
+
+GC Heap History (0 events):
+No events
+
+Deoptimization events (7 events):
+Event: 0.542 Thread 0x000001ca2c92a000 Uncommon trap: reason=unstable_if action=reinterpret pc=0x000001ca2e5bc64c method=java.util.HashMap.hash(Ljava/lang/Object;)I @ 1
+Event: 0.542 Thread 0x000001ca2c92a000 Uncommon trap: reason=unstable_if action=reinterpret pc=0x000001ca2e5fb7a8 method=java.util.HashMap.hash(Ljava/lang/Object;)I @ 1
+Event: 0.583 Thread 0x000001ca2c92a000 Uncommon trap: reason=unstable_if action=reinterpret pc=0x000001ca2e5bf294 method=java.util.HashMap.getNode(ILjava/lang/Object;)Ljava/util/HashMap$Node; @ 129
+Event: 0.900 Thread 0x000001ca2c92a000 Uncommon trap: reason=loop_limit_check action=maybe_recompile pc=0x000001ca2e553d28 method=java.lang.String.equals(Ljava/lang/Object;)Z @ 56
+Event: 26.634 Thread 0x000001ca2c92a000 Uncommon trap: reason=unstable_if action=reinterpret pc=0x000001ca2e722f28 method=org.gradle.internal.logging.text.AbstractLineChoppingStyledTextOutput$2.execute(Lorg/gradle/internal/logging/text/AbstractLineChoppingStyledTextOutput$StateContext;)V @ 30
+Event: 26.635 Thread 0x000001ca2c92a000 Uncommon trap: reason=unstable_if action=reinterpret pc=0x000001ca2e722550 method=org.gradle.internal.logging.text.AbstractLineChoppingStyledTextOutput$2.execute(Lorg/gradle/internal/logging/text/AbstractLineChoppingStyledTextOutput$StateContext;)V @ 30
+Event: 26.635 Thread 0x000001ca2c92a000 Uncommon trap: reason=unstable_if action=reinterpret pc=0x000001ca2e724d2c method=org.gradle.internal.logging.text.AbstractLineChoppingStyledTextOutput$2.execute(Lorg/gradle/internal/logging/text/AbstractLineChoppingStyledTextOutput$StateContext;)V @ 30
+
+Classes redefined (0 events):
+No events
+
+Internal exceptions (10 events):
+Event: 1.548 Thread 0x000001ca2c92a000 Exception <a 'java/lang/NoSuchMethodError': <clinit>> (0x000000076da35988) thrown at [C:\workspace\openjdk-build\workspace\build\src\hotspot\src\share\vm\prims\jni.cpp, line 1617]
+Event: 1.548 Thread 0x000001ca2c92a000 Exception <a 'java/lang/NoSuchMethodError': <clinit>> (0x000000076da3ce80) thrown at [C:\workspace\openjdk-build\workspace\build\src\hotspot\src\share\vm\prims\jni.cpp, line 1617]
+Event: 1.549 Thread 0x000001ca2c92a000 Exception <a 'java/lang/NoSuchMethodError': <clinit>> (0x000000076da57d48) thrown at [C:\workspace\openjdk-build\workspace\build\src\hotspot\src\share\vm\prims\jni.cpp, line 1617]
+Event: 1.554 Thread 0x000001ca2c92a000 Exception <a 'java/lang/NoSuchMethodError': <clinit>> (0x000000076daa6098) thrown at [C:\workspace\openjdk-build\workspace\build\src\hotspot\src\share\vm\prims\jni.cpp, line 1617]
+Event: 1.555 Thread 0x000001ca2c92a000 Exception <a 'java/lang/NoSuchMethodError': <clinit>> (0x000000076dac5db8) thrown at [C:\workspace\openjdk-build\workspace\build\src\hotspot\src\share\vm\prims\jni.cpp, line 1617]
+Event: 1.556 Thread 0x000001ca2c92a000 Exception <a 'java/lang/NoSuchMethodError': <clinit>> (0x000000076dace400) thrown at [C:\workspace\openjdk-build\workspace\build\src\hotspot\src\share\vm\prims\jni.cpp, line 1617]
+Event: 1.557 Thread 0x000001ca2c92a000 Exception <a 'java/lang/NoSuchMethodError': <clinit>> (0x000000076dadb478) thrown at [C:\workspace\openjdk-build\workspace\build\src\hotspot\src\share\vm\prims\jni.cpp, line 1617]
+Event: 1.559 Thread 0x000001ca2c92a000 Exception <a 'java/lang/NoSuchMethodError': <clinit>> (0x000000076daf42c8) thrown at [C:\workspace\openjdk-build\workspace\build\src\hotspot\src\share\vm\prims\jni.cpp, line 1617]
+Event: 1.572 Thread 0x000001ca2c92a000 Exception <a 'java/lang/NoSuchMethodError': <clinit>> (0x000000076db21458) thrown at [C:\workspace\openjdk-build\workspace\build\src\hotspot\src\share\vm\prims\jni.cpp, line 1617]
+Event: 1.573 Thread 0x000001ca2c92a000 Exception <a 'java/lang/NoSuchMethodError': <clinit>> (0x000000076db2aeb8) thrown at [C:\workspace\openjdk-build\workspace\build\src\hotspot\src\share\vm\prims\jni.cpp, line 1617]
+
+Events (10 events):
+Event: 4.106 Executing VM operation: EnableBiasedLocking done
+Event: 26.634 Thread 0x000001ca2c92a000 Uncommon trap: trap_request=0xffffff65 fr.pc=0x000001ca2e722f28
+Event: 26.634 Thread 0x000001ca2c92a000 DEOPT PACKING pc=0x000001ca2e722f28 sp=0x000000c6981fd0d0
+Event: 26.634 Thread 0x000001ca2c92a000 DEOPT UNPACKING pc=0x000001ca2e3c5583 sp=0x000000c6981fcf58 mode 2
+Event: 26.635 Thread 0x000001ca2c92a000 Uncommon trap: trap_request=0xffffff65 fr.pc=0x000001ca2e722550
+Event: 26.635 Thread 0x000001ca2c92a000 DEOPT PACKING pc=0x000001ca2e722550 sp=0x000000c6981fd050
+Event: 26.635 Thread 0x000001ca2c92a000 DEOPT UNPACKING pc=0x000001ca2e3c5583 sp=0x000000c6981fcf48 mode 2
+Event: 26.635 Thread 0x000001ca2c92a000 Uncommon trap: trap_request=0xffffff65 fr.pc=0x000001ca2e724d2c
+Event: 26.635 Thread 0x000001ca2c92a000 DEOPT PACKING pc=0x000001ca2e724d2c sp=0x000000c6981fcfb0
+Event: 26.635 Thread 0x000001ca2c92a000 DEOPT UNPACKING pc=0x000001ca2e3c5583 sp=0x000000c6981fcf58 mode 2
+
+
+Dynamic libraries:
+0x00007ff63f630000 - 0x00007ff63f67d000 	C:\Program Files\Eclipse Adoptium\jdk-8.0.472.8-hotspot\bin\java.exe
+0x00007ffa3c480000 - 0x00007ffa3c6e7000 	C:\WINDOWS\SYSTEM32\ntdll.dll
+0x00007ffa3b240000 - 0x00007ffa3b309000 	C:\WINDOWS\System32\KERNEL32.DLL
+0x00007ffa39c40000 - 0x00007ffa3a02f000 	C:\WINDOWS\System32\KERNELBASE.dll
+0x00007ffa3a220000 - 0x00007ffa3a2d4000 	C:\WINDOWS\System32\ADVAPI32.dll
+0x00007ffa3b5b0000 - 0x00007ffa3b659000 	C:\WINDOWS\System32\msvcrt.dll
+0x00007ffa3b770000 - 0x00007ffa3b816000 	C:\WINDOWS\System32\sechost.dll
+0x00007ffa3a980000 - 0x00007ffa3aa98000 	C:\WINDOWS\System32\RPCRT4.dll
+0x00007ffa3a2e0000 - 0x00007ffa3a4a5000 	C:\WINDOWS\System32\USER32.dll
+0x00007ffa39a10000 - 0x00007ffa39a37000 	C:\WINDOWS\System32\win32u.dll
+0x00007ffa3b500000 - 0x00007ffa3b52b000 	C:\WINDOWS\System32\GDI32.dll
+0x00007ffa3a0f0000 - 0x00007ffa3a21c000 	C:\WINDOWS\System32\gdi32full.dll
+0x00007ffa395d0000 - 0x00007ffa39673000 	C:\WINDOWS\System32\msvcp_win.dll
+0x00007ffa39680000 - 0x00007ffa397cb000 	C:\WINDOWS\System32\ucrtbase.dll
+0x00007ffa1e850000 - 0x00007ffa1eae3000 	C:\WINDOWS\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.26100.7309_none_3e05feeae336a044\COMCTL32.dll
+0x00007ffa3a940000 - 0x00007ffa3a971000 	C:\WINDOWS\System32\IMM32.DLL
+0x00007ffa34090000 - 0x00007ffa340ae000 	C:\Program Files\Eclipse Adoptium\jdk-8.0.472.8-hotspot\jre\bin\vcruntime140.dll
+0x00007ffa34190000 - 0x00007ffa3419c000 	C:\Program Files\Eclipse Adoptium\jdk-8.0.472.8-hotspot\jre\bin\vcruntime140_1.dll
+0x00007ffa22680000 - 0x00007ffa2270d000 	C:\Program Files\Eclipse Adoptium\jdk-8.0.472.8-hotspot\jre\bin\msvcp140.dll
+0x000000005d8c0000 - 0x000000005e159000 	C:\Program Files\Eclipse Adoptium\jdk-8.0.472.8-hotspot\jre\bin\server\jvm.dll
+0x00007ffa3a8b0000 - 0x00007ffa3a8b8000 	C:\WINDOWS\System32\PSAPI.DLL
+0x00007ffa32d10000 - 0x00007ffa32d1b000 	C:\WINDOWS\SYSTEM32\VERSION.dll
+0x00007ffa1e020000 - 0x00007ffa1e02a000 	C:\WINDOWS\SYSTEM32\WSOCK32.dll
+0x00007ffa3a8c0000 - 0x00007ffa3a934000 	C:\WINDOWS\System32\WS2_32.dll
+0x00007ffa2b430000 - 0x00007ffa2b465000 	C:\WINDOWS\SYSTEM32\WINMM.dll
+0x00007ffa38300000 - 0x00007ffa3831b000 	C:\WINDOWS\SYSTEM32\kernel.appcore.dll
+0x00007ffa32d50000 - 0x00007ffa32d60000 	C:\Program Files\Eclipse Adoptium\jdk-8.0.472.8-hotspot\jre\bin\verify.dll
+0x00007ffa30ae0000 - 0x00007ffa30b0b000 	C:\Program Files\Eclipse Adoptium\jdk-8.0.472.8-hotspot\jre\bin\java.dll
+0x00007ffa30ac0000 - 0x00007ffa30ad8000 	C:\Program Files\Eclipse Adoptium\jdk-8.0.472.8-hotspot\jre\bin\zip.dll
+0x00007ffa3bce0000 - 0x00007ffa3c433000 	C:\WINDOWS\System32\SHELL32.dll
+0x00007ffa39a40000 - 0x00007ffa39baa000 	C:\WINDOWS\System32\wintypes.dll
+0x00007ffa3b8a0000 - 0x00007ffa3bc25000 	C:\WINDOWS\System32\combase.dll
+0x00007ffa371b0000 - 0x00007ffa37a0e000 	C:\WINDOWS\SYSTEM32\windows.storage.dll
+0x00007ffa3b310000 - 0x00007ffa3b405000 	C:\WINDOWS\System32\SHCORE.dll
+0x00007ffa3b830000 - 0x00007ffa3b896000 	C:\WINDOWS\System32\shlwapi.dll
+0x00007ffa394f0000 - 0x00007ffa39519000 	C:\WINDOWS\SYSTEM32\profapi.dll
+0x00007ffa22660000 - 0x00007ffa2267c000 	C:\Program Files\Eclipse Adoptium\jdk-8.0.472.8-hotspot\jre\bin\net.dll
+0x00007ffa388f0000 - 0x00007ffa3895b000 	C:\WINDOWS\system32\mswsock.dll
+0x00007ffa22640000 - 0x00007ffa22653000 	C:\Program Files\Eclipse Adoptium\jdk-8.0.472.8-hotspot\jre\bin\nio.dll
+0x00007ff9e13f0000 - 0x00007ff9e140e000 	C:\Users\Erik\.gradle\native\25\windows-amd64\native-platform.dll
+0x00007ffa340c0000 - 0x00007ffa340ca000 	C:\Users\Erik\.gradle\native\jansi\1.14\windows64\jansi.dll
+0x00007ffa23ae0000 - 0x00007ffa23aed000 	C:\Program Files\Eclipse Adoptium\jdk-8.0.472.8-hotspot\jre\bin\management.dll
+0x00007ffa38bb0000 - 0x00007ffa38bcb000 	C:\WINDOWS\SYSTEM32\CRYPTSP.dll
+0x00007ffa382c0000 - 0x00007ffa382fa000 	C:\WINDOWS\system32\rsaenh.dll
+0x00007ffa389a0000 - 0x00007ffa389cb000 	C:\WINDOWS\SYSTEM32\USERENV.dll
+0x00007ffa394c0000 - 0x00007ffa394ea000 	C:\WINDOWS\SYSTEM32\bcrypt.dll
+0x00007ffa3a040000 - 0x00007ffa3a0e5000 	C:\WINDOWS\System32\bcryptprimitives.dll
+0x00007ffa38bd0000 - 0x00007ffa38bdc000 	C:\WINDOWS\SYSTEM32\CRYPTBASE.dll
+0x00007ffa37d90000 - 0x00007ffa37dc4000 	C:\WINDOWS\SYSTEM32\IPHLPAPI.DLL
+0x00007ffa3a8a0000 - 0x00007ffa3a8aa000 	C:\WINDOWS\System32\NSI.dll
+0x00007ffa31780000 - 0x00007ffa3179e000 	C:\WINDOWS\SYSTEM32\dhcpcsvc6.DLL
+0x00007ffa31710000 - 0x00007ffa31733000 	C:\WINDOWS\SYSTEM32\dhcpcsvc.DLL
+0x00007ffa37e30000 - 0x00007ffa37f5c000 	C:\WINDOWS\SYSTEM32\DNSAPI.dll
+
+VM Arguments:
+jvm_args: -Dorg.gradle.appname=gradlew 
+java_command: org.gradle.wrapper.GradleWrapperMain runClient
+java_class_path (initial): C:\Users\Erik\Documents\GitHub\Hbm\\gradle\wrapper\gradle-wrapper.jar
+Launcher Type: SUN_STANDARD
+
+Environment Variables:
+JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-8.0.472.8-hotspot
+CLASSPATH=C:\Users\Erik\Documents\GitHub\Hbm\\gradle\wrapper\gradle-wrapper.jar
+PATH=C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0;C:\WINDOWS\System32\OpenSSH;C:\Program Files\dotnet;C:\ProgramData\chocolatey\bin;C:\Python313\Scripts\;C:\Python313\;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.8\bin;C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v12.8\libnvvp;C:\Program Files (x86)\Common Files\Oracle\Java\java8path;C:\Program Files (x86)\Common Files\Oracle\Java\javapath;C:\Program Files\OpenLogic\jdk-17.0.13.11-hotspot\bin;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\NVIDIA Corporation\Nsight Compute 2025.1.0\;C:\Program Files\dotnet\;C:\Users\erikr\AppData\Local\nvm;C:\nvm4w\nodejs;C:\ProgramData\chocolatey\bin;C:\Program Files\nodejs\;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR;C:\Program Files\Docker\Docker\resources\bin;C:\Users\Erik\flutter\bin;C:\Users\Erik\.cargo\bin;C:\Users\Erik\miniconda3;C:\Users\Erik\;C:\Users\Erik\AppData\Local\Programs\Git\cmd
+USERNAME=Erik
+OS=Windows_NT
+PROCESSOR_IDENTIFIER=AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD
+
+
+
+---------------  S Y S T E M  ---------------
+
+OS: Windows 11 , 64 bit Build 26100 (10.0.26100.7309)
+
+CPU:total 12 (initial active 12) (12 cores per cpu, 1 threads per core) family 25 model 80 stepping 0, cmov, cx8, fxsr, mmx, sse, sse2, sse3, ssse3, sse4.1, sse4.2, popcnt, avx, avx2, aes, clmul, erms, mmxext, 3dnowpref, lzcnt, sse4a, tsc, tscinvbit, tscinv, bmi1
+
+Memory: 4k page, physical 16625724k(1197312k free), swap 31699428k(5068k free)
+
+vm_info: OpenJDK 64-Bit Server VM (25.472-b08) for windows-amd64 JRE (1.8.0_472-b08), built on Oct 22 2025 04:36:40 by "ContainerUser" with unknown MS VC++:1937
+
+time: Sun Dec 21 02:55:10 2025
+timezone: Central Europe Standard Time
+elapsed time: 50.782040 seconds (0d 0h 0m 50s)
+

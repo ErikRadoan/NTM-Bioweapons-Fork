@@ -10,6 +10,7 @@ import com.hbm.inventory.fluid.FluidType;
 import com.hbm.inventory.fluid.Fluids;
 import com.hbm.inventory.fluid.Fluids.CD_Canister;
 import com.hbm.inventory.fluid.Fluids.CD_Gastank;
+import com.hbm.inventory.fluid.Fluids.CD_Syringe;
 import com.hbm.items.ModItems;
 import com.hbm.util.Compat;
 
@@ -22,7 +23,7 @@ public class FluidContainerRegistry {
 	// TODO: continue incorporating hashmaps into this
 	public static List<FluidContainer> allContainers = new ArrayList<FluidContainer>();
 	private static HashMap<FluidType, List<FluidContainer>> containerMap = new HashMap<FluidType, List<FluidContainer>>();
-	
+
 	public static void clearRegistry() {
 		allContainers.clear();
 		containerMap.clear();
@@ -61,6 +62,9 @@ public class FluidContainerRegistry {
 		FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(ModItems.particle_aschrab), new ItemStack(ModItems.particle_empty), Fluids.ASCHRAB, 1000));
 
 		FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(ModItems.iv_blood), new ItemStack(ModItems.iv_empty), Fluids.BLOOD, 100));
+		// Blood syringe (syringe_empty with metadata for different fluids)
+		FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(ModItems.syringe_empty, 1, Fluids.BLOOD.getID()), new ItemStack(ModItems.syringe_empty, 1, 0), Fluids.BLOOD, 100));
+		FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(ModItems.syringe_empty, 1, Fluids.INFECTED_BLOOD.getID()), new ItemStack(ModItems.syringe_empty, 1, 0), Fluids.INFECTED_BLOOD, 100));
 		FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(ModItems.iv_xp), new ItemStack(ModItems.iv_xp_empty), Fluids.XPJUICE, 100));
 		FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(Items.experience_bottle), new ItemStack(Items.glass_bottle), Fluids.XPJUICE, 100));
 
@@ -74,6 +78,7 @@ public class FluidContainerRegistry {
 
 			if(type.getContainer(CD_Canister.class) != null) FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(ModItems.canister_full, 1, id), new ItemStack(ModItems.canister_empty), type, 1000));
 			if(type.getContainer(CD_Gastank.class) != null) FluidContainerRegistry.registerContainer(new FluidContainer(new ItemStack(ModItems.gas_full, 1, id), new ItemStack(ModItems.gas_empty), type, 1000));
+			// CD_Syringe is handled manually above
 
 			if(type.hasNoContainer()) continue;
 

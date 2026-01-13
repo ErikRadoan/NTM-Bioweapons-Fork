@@ -1,5 +1,7 @@
 package com.hbm.main;
 
+import java.util.List;
+
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import com.hbm.blocks.IStepTickReceiver;
@@ -19,6 +21,9 @@ import com.hbm.explosion.vanillant.standard.ExplosionEffectWeapon;
 import com.hbm.explosion.vanillant.standard.PlayerProcessorStandard;
 import com.hbm.extprop.HbmLivingProps;
 import com.hbm.extprop.HbmPlayerProps;
+import com.hbm.extprop.pathogen.Pathogen;
+import com.hbm.extprop.pathogen.PathogenRegistry;
+import com.hbm.inventory.fluid.Fluids;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.handler.BobmazonOfferFactory;
 import com.hbm.handler.BossSpawnHandler;
@@ -94,6 +99,7 @@ import net.minecraft.item.ItemFood;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.Potion;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.tileentity.TileEntitySign;
 import net.minecraft.util.*;
@@ -237,6 +243,7 @@ public class ModEventHandler {
 		data.setKeyPressed(EnumKeybind.JETPACK, false);
 		data.setKeyPressed(EnumKeybind.DASH, false);
 	}
+
 
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public void onEntityDeathFirst(LivingDeathEvent event) {
@@ -453,6 +460,11 @@ public class ModEventHandler {
 		if(held != null && held.getItem() instanceof ItemGunBaseNT) {
 			MobUtil.addFireTask(living);
 		}
+
+		// Check for natural pathogen infection on spawn
+		if(living instanceof EntityLivingBase) {
+			PathogenRegistry.tryInfectOnSpawn((EntityLivingBase) living);
+		}
 	}
 
 	@SubscribeEvent
@@ -498,7 +510,17 @@ public class ModEventHandler {
 
 	@SubscribeEvent
 	public void onLivingUpdate(LivingUpdateEvent event) {
-		
+
+		// Tick all pathogens carried by this entity
+		if(!event.entity.worldObj.isRemote && event.entityLiving != null) {
+			HbmLivingProps.tickPathogens(event.entityLiving);
+
+			// Airborne pathogen transmission (check every second)
+			if(event.entityLiving.ticksExisted % 20 == 0) {
+				PathogenRegistry.tryAirborneTransmission(event.entityLiving);
+			}
+		}
+
 		if(event.entityLiving instanceof EntityCreeper && event.entityLiving.getEntityData().getBoolean("hfr_defused")) {
 			ItemModDefuser.defuse((EntityCreeper) event.entityLiving, null, false);
 		}
@@ -624,6 +646,75 @@ public class ModEventHandler {
 	public void onEntityAttacked(LivingAttackEvent event) {
 
 		EntityLivingBase e = event.entityLiving;
+
+		// Contact pathogen transmission
+		if(!event.entity.worldObj.isRemote && event.source.getEntity() instanceof EntityLivingBase) {
+			EntityLivingBase attacker = (EntityLivingBase) event.source.getEntity();
+			PathogenRegistry.tryContactTransmission(attacker, e);
+
+			// Blood syringe pathogen collection AND injection
+			ItemStack heldItem = attacker.getHeldItem();
+			if(heldItem != null && heldItem.getItem() == ModItems.syringe_empty) {
+				int fluidType = heldItem.getItemDamage();
+
+				// Check if syringe contains infected blood or is in seed state
+				if(fluidType == Fluids.INFECTED_BLOOD.getID() && heldItem.hasTagCompound()) {
+					NBTTagCompound nbt = heldItem.getTagCompound();
+					int pathogenCount = nbt.getInteger("pathogenCount");
+
+					// Inject pathogens into the target
+					if(pathogenCount > 0) {
+						for(int i = 0; i < pathogenCount; i++) {
+							Pathogen pathogen = Pathogen.load(nbt, i);
+							if(pathogen != null) {
+								HbmLivingProps.addPathogen(e, pathogen);
+							}
+						}
+
+						// Empty the syringe after injection
+						attacker.setCurrentItemOrArmor(0, new ItemStack(ModItems.syringe_empty, 1, 0));
+						event.entity.worldObj.playSoundAtEntity(attacker, "hbm:item.syringe", 1.0F, 1.0F);
+
+						// Show message if attacker is player
+						if(attacker instanceof EntityPlayer) {
+							((EntityPlayer)attacker).addChatMessage(new ChatComponentText("Injected pathogens into " + e.getCommandSenderName()));
+						}
+					}
+				}
+				// Empty syringe (metadata 0) can collect blood
+				else if(fluidType == 0) {
+					// Check if target has any pathogens
+					List<Pathogen> pathogens = HbmLivingProps.getPathogens(e);
+
+					ItemStack filledSyringe;
+					if(!pathogens.isEmpty()) {
+						// Target is infected - fill with infected blood
+						filledSyringe = new ItemStack(ModItems.syringe_empty, 1, Fluids.INFECTED_BLOOD.getID());
+
+						// Store pathogen data in NBT
+						if(!filledSyringe.hasTagCompound()) {
+							filledSyringe.setTagCompound(new NBTTagCompound());
+						}
+						NBTTagCompound nbt = filledSyringe.getTagCompound();
+						nbt.setInteger("pathogenCount", pathogens.size());
+
+						// Store complete pathogen data including all properties and mutations
+						for(int i = 0; i < pathogens.size(); i++) {
+							pathogens.get(i).save(nbt, i);
+						}
+					} else {
+						// Target is not infected - fill with normal blood
+						filledSyringe = new ItemStack(ModItems.syringe_empty, 1, Fluids.BLOOD.getID());
+					}
+
+					// Replace the empty syringe with filled one
+					attacker.setCurrentItemOrArmor(0, filledSyringe);
+
+					// Play sound for feedback
+					event.entity.worldObj.playSoundAtEntity(attacker, "hbm:item.syringe", 1.0F, 1.0F);
+				}
+			}
+		}
 
 		if(e instanceof EntityPlayer) {
 
@@ -1085,6 +1176,61 @@ public class ModEventHandler {
 	@SubscribeEvent
 	public void itemCrafted(PlayerEvent.ItemCraftedEvent e) {
 		AchievementHandler.fire(e.player, e.crafting);
+
+		// Handle syringe-sample transfer recipes that need to return a second item
+		if(e.crafting != null && e.craftMatrix != null) {
+			ItemStack syringe = null;
+			ItemStack sample = null;
+
+			// Find syringe and sample in crafting matrix
+			for(int i = 0; i < e.craftMatrix.getSizeInventory(); i++) {
+				ItemStack stack = e.craftMatrix.getStackInSlot(i);
+				if(stack != null) {
+					if(stack.getItem() == ModItems.syringe_empty) {
+						syringe = stack;
+					} else if(stack.getItem() == ModItems.sample_empty || stack.getItem() == ModItems.sample_full) {
+						sample = stack;
+					}
+				}
+			}
+
+			// Check if this is one of our special recipes
+			if(syringe != null && sample != null) {
+				ItemStack secondaryOutput = null;
+
+				// Recipe 1: Syringe(blood) + Sample(empty) = Sample(full) + Syringe(empty)
+				if(syringe.getItemDamage() == Fluids.BLOOD.getID() &&
+				   sample.getItem() == ModItems.sample_empty &&
+				   e.crafting.getItem() == ModItems.sample_full) {
+					secondaryOutput = new ItemStack(ModItems.syringe_empty, 1, 0);
+				}
+
+				// Recipe 2: Syringe(infected) + Sample(full) = Sample(seed) + Syringe(infected)
+				else if(syringe.getItemDamage() == Fluids.INFECTED_BLOOD.getID() &&
+				        sample.getItem() == ModItems.sample_full &&
+				        com.hbm.items.special.ItemBloodVial.getState(sample) == com.hbm.items.special.ItemBloodVial.SampleState.FULL &&
+				        e.crafting.getItem() == ModItems.sample_full) {
+					// Return infected syringe with same NBT
+					secondaryOutput = syringe.copy();
+					secondaryOutput.stackSize = 1;
+				}
+
+				// Recipe 3: Syringe(empty) + Sample(full) = Syringe(blood) + Sample(empty)
+				else if(syringe.getItemDamage() == 0 &&
+				        sample.getItem() == ModItems.sample_full &&
+				        com.hbm.items.special.ItemBloodVial.getState(sample) == com.hbm.items.special.ItemBloodVial.SampleState.FULL &&
+				        e.crafting.getItem() == ModItems.syringe_empty) {
+					secondaryOutput = new ItemStack(ModItems.sample_empty);
+				}
+
+				// Give the player the secondary output
+				if(secondaryOutput != null) {
+					if(!e.player.inventory.addItemStackToInventory(secondaryOutput)) {
+						e.player.dropPlayerItemWithRandomChoice(secondaryOutput, false);
+					}
+				}
+			}
+		}
 	}
 
 	@SubscribeEvent
@@ -1187,7 +1333,7 @@ public class ModEventHandler {
 		int y = event.y;
 		int z = event.z;
 		World world = event.world;
-		
+
 		if(GeneralConfig.enable528ExplosiveEnergistics && !world.isRemote && event.action == Action.RIGHT_CLICK_BLOCK) {
 			Block b = world.getBlock(x, y, z);
 			String name = Block.blockRegistry.getNameForObject(b);

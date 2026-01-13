@@ -455,6 +455,11 @@ public class ModBlocks {
 	@Deprecated public static Block deco_pipe_quad_marked;
 
 	public static Block broadcaster_pc;
+	public static Block illumina_sequencer;
+	public static Block server_rack;
+	public static Block cell_culture_incubator;
+	public static Block dna_synthesizer;
+	public static Block physical_mutagenesis_irradiator;
 	public static Block geiger;
 	public static Block hev_battery;
 
@@ -1614,7 +1619,7 @@ public class ModBlocks {
 
 		brick_red = new BlockRedBrick(Material.rock).setBlockName("brick_red").setResistance(10_000);
 
-		deco_computer = new BlockDecoModel(Material.iron, DecoComputerEnum.class, true, false).setBlockBoundsTo(.125F, 0F, 0F, .875F, .875F, .625F).setBlockName("deco_computer").setCreativeTab(MainRegistry.blockTab).setHardness(5.0F).setResistance(10.0F).setBlockTextureName(RefStrings.MODID + ":deco_computer");
+		deco_computer = new BlockDecoComputer(Material.iron).setBlockName("deco_computer").setCreativeTab(MainRegistry.blockTab).setHardness(5.0F).setResistance(10.0F).setBlockTextureName(RefStrings.MODID + ":deco_computer");
 		deco_crt = new BlockDecoCRT(Material.iron).setBlockName("deco_crt").setCreativeTab(MainRegistry.blockTab).setHardness(5.0F).setResistance(10.0F).setBlockTextureName(RefStrings.MODID + ":block_steel");
 		deco_toaster = new BlockDecoToaster(Material.iron).setBlockName("deco_toaster").setCreativeTab(MainRegistry.blockTab).setHardness(5.0F).setResistance(10.0F).setBlockTextureName(RefStrings.MODID + ":block_steel");
 		filing_cabinet = new BlockDecoContainer(Material.iron, DecoCabinetEnum.class, true, false, TileEntityFileCabinet.class).setBlockBoundsTo(.1875F, 0F, 0F, .8125F, 1F, .75F).setBlockName("filing_cabinet").setCreativeTab(MainRegistry.blockTab).setHardness(10.0F).setResistance(15.0F).setBlockTextureName(RefStrings.MODID + ":block_steel");
@@ -1658,6 +1663,11 @@ public class ModBlocks {
 		deco_pipe_quad_marked = new BlockPipe(Material.iron, RefStrings.MODID + ":pipe_side_marked", 2).setBlockName("deco_pipe_quad_marked").setStepSound(ModSoundTypes.grate).setCreativeTab(MainRegistry.blockTab).setHardness(2.0F).setResistance(5.0F).setBlockTextureName(RefStrings.MODID + ":pipe_top_marked");
 
 		broadcaster_pc = new PinkCloudBroadcaster(Material.iron).setBlockName("broadcaster_pc").setCreativeTab(MainRegistry.machineTab).setHardness(5.0F).setResistance(15.0F).setBlockTextureName(RefStrings.MODID + ":broadcaster_pc");
+		illumina_sequencer = new IlluminaSequencer(Material.iron).setBlockName("illumina_sequencer").setCreativeTab(MainRegistry.machineTab).setHardness(5.0F).setResistance(15.0F).setBlockTextureName(RefStrings.MODID + ":broadcaster_pc");
+		server_rack = new com.hbm.blocks.machine.BlockServerRack(Material.iron).setBlockName("server_rack").setCreativeTab(MainRegistry.machineTab).setHardness(3.0F).setResistance(10.0F);
+		cell_culture_incubator = new com.hbm.blocks.machine.BlockCellCultureIncubator(Material.iron).setBlockName("cell_culture_incubator").setCreativeTab(MainRegistry.machineTab).setHardness(3.0F).setResistance(10.0F);
+		dna_synthesizer = new com.hbm.blocks.machine.BlockDNASynthesizer(Material.iron).setBlockName("dna_synthesizer").setCreativeTab(MainRegistry.machineTab).setHardness(3.0F).setResistance(10.0F);
+		physical_mutagenesis_irradiator = new com.hbm.blocks.machine.BlockPhysicalMutagenesisIrradiator(Material.iron).setBlockName("physical_mutagenesis_irradiator").setCreativeTab(MainRegistry.machineTab).setHardness(3.0F).setResistance(10.0F);
 		geiger = new GeigerCounter(Material.iron).setBlockName("geiger").setCreativeTab(MainRegistry.machineTab).setHardness(15.0F).setResistance(0.25F).setBlockTextureName(RefStrings.MODID + ":geiger");
 		hev_battery = new HEVBattery(Material.iron).setBlockName("hev_battery").setCreativeTab(MainRegistry.machineTab).setLightLevel(10F/15F).setHardness(0.5F).setResistance(0.25F).setBlockTextureName(RefStrings.MODID + ":hev_battery");
 
@@ -2982,6 +2992,8 @@ public class ModBlocks {
 
 		//This Thing
 		GameRegistry.registerBlock(broadcaster_pc, broadcaster_pc.getUnlocalizedName());
+		GameRegistry.registerBlock(illumina_sequencer, illumina_sequencer.getUnlocalizedName());
+		GameRegistry.registerBlock(server_rack, server_rack.getUnlocalizedName());
 
 		//Geiger Counter
 		GameRegistry.registerBlock(geiger, geiger.getUnlocalizedName());
@@ -3568,6 +3580,11 @@ public class ModBlocks {
 		GameRegistry.registerBlock(pink_slab, pink_slab.getUnlocalizedName());
 		GameRegistry.registerBlock(pink_double_slab, pink_double_slab.getUnlocalizedName());
 		GameRegistry.registerBlock(pink_stairs, pink_stairs.getUnlocalizedName());
+
+		// Biolab machines
+		register(cell_culture_incubator);
+		register(dna_synthesizer);
+		register(physical_mutagenesis_irradiator);
 
 		register(wand_air);
 		register(wand_loot);

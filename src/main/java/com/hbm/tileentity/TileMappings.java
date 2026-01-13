@@ -129,6 +129,12 @@ public class TileMappings {
 		put(TileEntityMachineRadarLarge.class, "tileentity_radar_large");
 		put(TileEntityMachineRadarScreen.class, "tileentity_radar_screen");
 		put(TileEntityBroadcaster.class, "tileentity_pink_cloud_broadcaster");
+		put(TileEntityIlluminaSequencer.class, "tileentity_illumina_sequencer");
+		put(TileEntityServerRack.class, "tileentity_server_rack");
+		put(TileEntityCellCultureIncubator.class, "tileentity_cell_culture_incubator");
+		put(TileEntityDNASynthesizer.class, "tileentity_dna_synthesizer");
+		put(TileEntityPhysicalMutagenesisIrradiator.class, "tileentity_physical_mutagenesis_irradiator");
+		put(TileEntityDecoComputer.class, "tileentity_deco_computer");
 		put(TileEntityMachineSatLinker.class, "tileentity_satlinker");
 		put(TileEntityReactorResearch.class, "tileentity_small_reactor");
 		put(TileEntityVaultDoor.class, "tileentity_vault_door");

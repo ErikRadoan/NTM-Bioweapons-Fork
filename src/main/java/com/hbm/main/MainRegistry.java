@@ -358,7 +358,7 @@ public class MainRegistry {
 				}
 			}
 		});
-		
+
 		DispenserBehaviorHandler.init();
 		MicroBlocksCompatHandler.preInit();
 	}
@@ -367,6 +367,9 @@ public class MainRegistry {
 	public static void load(FMLInitializationEvent event) {
 
 		RodRecipes.registerInit();
+
+		// Initialize pathogen registry
+		com.hbm.extprop.pathogen.PathogenRegistry.init();
 
 		statLegendary = new StatBasic("stat.ntmLegendary", new ChatComponentTranslation("stat.ntmLegendary")).registerStat();
 		statMines = new StatBasic("stat.ntmMines", new ChatComponentTranslation("stat.ntmMines")).registerStat();
@@ -548,7 +551,7 @@ public class MainRegistry {
 		// IMPORTANT: fluids have to load before recipes. weird shit happens if not.
 		Fluids.reloadFluids();
 		FluidContainerRegistry.register();
-		
+
 		MagicRecipes.register();
 		LemegetonRecipes.register();
 		SILEXRecipes.register();
@@ -665,6 +668,8 @@ public class MainRegistry {
 		event.registerServerCommand(new CommandLocate());
 		event.registerServerCommand(new CommandCustomize());
 		event.registerServerCommand(new CommandReapNetworks());
+		event.registerServerCommand(new CommandInfect());
+		event.registerServerCommand(new CommandSpawnPathogen());
 		ArcFurnaceRecipes.registerFurnaceSmeltables(); // because we have to wait for other mods to take their merry ass time to register recipes
 	}
 

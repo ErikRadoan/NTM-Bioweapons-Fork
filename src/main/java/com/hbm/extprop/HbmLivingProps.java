@@ -7,6 +7,7 @@ import java.util.UUID;
 import com.hbm.config.RadiationConfig;
 import com.hbm.config.ServerConfig;
 import com.hbm.entity.mob.EntityDuck;
+import com.hbm.extprop.pathogen.Pathogen;
 import com.hbm.handler.threading.PacketThreading;
 import com.hbm.lib.ModDamageSource;
 import com.hbm.main.MainRegistry;
@@ -54,6 +55,7 @@ public class HbmLivingProps implements IExtendedEntityProperties {
 	public int balefire;
 	public int blackFire;
 	private List<ContaminationEffect> contamination = new ArrayList();
+	private List<Pathogen> carrying_pathogens = new ArrayList();
 
 	public HbmLivingProps(EntityLivingBase entity) {
 		this.entity = entity;
@@ -125,6 +127,104 @@ public class HbmLivingProps implements IExtendedEntityProperties {
 
 	public static void addCont(EntityLivingBase entity, ContaminationEffect cont) {
 		getData(entity).contamination.add(cont);
+	}
+
+	/// PATHOGENS ///
+	public static List<Pathogen> getPathogens(EntityLivingBase entity) {
+		return getData(entity).carrying_pathogens;
+	}
+
+	public static void addPathogen(EntityLivingBase entity, Pathogen pathogen) {
+		getData(entity).carrying_pathogens.add(pathogen);
+	}
+
+	public static void removePathogen(EntityLivingBase entity, Pathogen pathogen) {
+		getData(entity).carrying_pathogens.remove(pathogen);
+	}
+
+	public static void tickPathogens(EntityLivingBase entity) {
+		List<Pathogen> pathogens = getData(entity).carrying_pathogens;
+		for(Pathogen pathogen : pathogens) {
+			pathogen.tick();
+			pathogen.applySymptoms(entity);
+		}
+	}
+
+	/**
+	 * Called when entity is exposed to radiation. Has a chance to mutate pathogens.
+	 * Radiation strength is calculated from RAD/s (e.g., 50 RAD/s = strength 5).
+	 * Also has a small chance for pathogens to inherit components from each other.
+	 *
+	 * @param entity The entity being irradiated
+	 * @param radsPerSecond Current radiation exposure rate
+	 */
+	public static void irradiatePathogens(EntityLivingBase entity, float radsPerSecond) {
+		List<Pathogen> pathogens = getData(entity).carrying_pathogens;
+		if (pathogens.isEmpty()) return;
+
+		// Calculate mutation strength (1 RAD/s = 0.1 strength, capped at 10)
+		int strength = Math.min(10, Math.max(1, (int)(radsPerSecond / 10)));
+
+		// Base mutation chance scales with radiation (0.1% per RAD/s, max 5% at 50+ RAD/s)
+		float mutationChance = Math.min(0.05f, radsPerSecond * 0.001f);
+
+		// Cross-contamination chance (0.5% base, increases with multiple pathogens)
+		float crossChance = 0.005f * pathogens.size();
+
+		java.util.Random rand = new java.util.Random();
+		List<Pathogen> toRemove = new ArrayList<>();
+
+		for (Pathogen pathogen : pathogens) {
+			// Check for mutation
+			if (rand.nextFloat() < mutationChance) {
+				boolean survived = pathogen.getData().mutate(strength);
+				if (!survived) {
+					toRemove.add(pathogen);
+					pathogen.onRemoved(entity);
+				}
+			}
+
+			// Check for cross-contamination (only if multiple pathogens)
+			if (pathogens.size() > 1 && rand.nextFloat() < crossChance) {
+				// Pick a random other pathogen to potentially inherit from
+				Pathogen donor = pathogens.get(rand.nextInt(pathogens.size()));
+				if (donor != pathogen) {
+					pathogen.getData().tryInheritComponent(donor.getData());
+				}
+			}
+		}
+
+		// Remove dead pathogens
+		pathogens.removeAll(toRemove);
+	}
+
+	/**
+	 * Check if entity is carrying a specific pathogen type
+	 */
+	public static boolean hasPathogen(EntityLivingBase entity, String pathogenId) {
+		List<Pathogen> pathogens = getData(entity).carrying_pathogens;
+		for(Pathogen pathogen : pathogens) {
+			if(pathogen.getPathogenId().equals(pathogenId)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Attempt to infect an entity with a pathogen (if they don't already have it)
+	 * @return true if infection was successful
+	 */
+	public static boolean tryInfect(EntityLivingBase entity, Pathogen pathogen) {
+		if(!hasPathogen(entity, pathogen.getPathogenId())) {
+			// Create a new instance with the same type but fresh infection time
+			Pathogen newPathogen = com.hbm.extprop.pathogen.PathogenRegistry.createPathogen(pathogen.getPathogenId());
+			if(newPathogen != null) {
+				addPathogen(entity, newPathogen);
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/// DIGAMA ///
@@ -289,6 +389,10 @@ public class HbmLivingProps implements IExtendedEntityProperties {
 		for (ContaminationEffect contaminationEffect : this.contamination) {
 			contaminationEffect.serialize(buf); // long ass buffers? uh, yes please!
 		}
+		buf.writeInt(this.carrying_pathogens.size());
+		for (Pathogen pathogen : this.carrying_pathogens) {
+			pathogen.serialize(buf);
+		}
 	}
 
 	public void deserialize(ByteBuf buf) {
@@ -303,6 +407,13 @@ public class HbmLivingProps implements IExtendedEntityProperties {
 			int size = buf.readInt();
 			for (int i = 0; i < size; i++) {
 				this.contamination.add(ContaminationEffect.deserialize(buf));
+			}
+			int pathogenCount = buf.readInt();
+			for (int i = 0; i < pathogenCount; i++) {
+				Pathogen pathogen = Pathogen.deserialize(buf);
+				if(pathogen != null) {
+					this.carrying_pathogens.add(pathogen);
+				}
 			}
 		}
 	}
@@ -331,6 +442,12 @@ public class HbmLivingProps implements IExtendedEntityProperties {
 			this.contamination.get(i).save(props, i);
 		}
 
+		props.setInteger("hfr_pathogen_count", this.carrying_pathogens.size());
+
+		for(int i = 0; i < this.carrying_pathogens.size(); i++) {
+			this.carrying_pathogens.get(i).save(props, i);
+		}
+
 		nbt.setTag("HbmLivingProps", props);
 	}
 
@@ -357,6 +474,15 @@ public class HbmLivingProps implements IExtendedEntityProperties {
 
 			for(int i = 0; i < cont; i++) {
 				this.contamination.add(ContaminationEffect.load(props, i));
+			}
+
+			int pathogenCount = props.getInteger("hfr_pathogen_count");
+
+			for(int i = 0; i < pathogenCount; i++) {
+				Pathogen pathogen = Pathogen.load(props, i);
+				if(pathogen != null) {
+					this.carrying_pathogens.add(pathogen);
+				}
 			}
 		}
 	}

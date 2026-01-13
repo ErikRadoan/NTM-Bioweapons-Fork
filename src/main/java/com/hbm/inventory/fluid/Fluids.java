@@ -191,6 +191,7 @@ public class Fluids {
 	public static FluidType ALUMINA;
 	public static FluidType CONCRETE;
 	public static FluidType DHC;
+	public static FluidType INFECTED_BLOOD;		//Blood contaminated with pathogens
 
 	/* Lagacy names for compatibility purposes */
 	@Deprecated public static FluidType ACID;	//JAOPCA uses this, apparently
@@ -409,6 +410,7 @@ public class Fluids {
 		AIR =					new FluidType("AIR",				0xE7EAEB, 0, 0, 0, EnumSymbol.NONE).addTraits(GASEOUS);
 		CONCRETE =				new FluidType("CONCRETE",			0xA2A2A2, 0, 0, 0, EnumSymbol.NONE).addTraits(LIQUID);
 		DHC =					new FluidType(153, "DHC",			0xD2AFFF, 0, 0, 0, EnumSymbol.NONE).addTraits(GASEOUS);
+		INFECTED_BLOOD =		new FluidType("INFECTED_BLOOD",		0x8B1A1A, 3, 0, 0, EnumSymbol.BIOHAZARD).addContainers(new CD_Syringe()).addTraits(LIQUID, VISCOUS);
 
 		// ^ ^ ^ ^ ^ ^ ^ ^
 		//ADD NEW FLUIDS HERE
@@ -591,6 +593,8 @@ public class Fluids {
 		//bug meth
 		metaOrder.add(PHEROMONE);
 		metaOrder.add(PHEROMONE_M);
+		//pathogen samples
+		metaOrder.add(INFECTED_BLOOD);
 
 		//ANY INTERNAL RENAMING MUST BE REFLECTED HERE - DON'T FORGET TO CHANGE: LANG FILES + TYPE'S STRING ID + NAME OF TANK/GUI TEXTURE FILES!
 		// V
@@ -1039,5 +1043,9 @@ public class Fluids {
 	public static class CD_Gastank {
 		public int bottleColor, labelColor;
 		public CD_Gastank(int bottle, int label) { this.bottleColor = bottle; this.labelColor = label; }
+	}
+
+	public static class CD_Syringe {
+		// Syringe container for blood and infected blood (100mB capacity)
 	}
 }

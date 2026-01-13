@@ -589,7 +589,7 @@ public class ModItems {
 
 	public static Item wiring_red_copper;
 	public static Item wrench;
-	
+
 	public static Item shell;
 	public static Item pipe;
 	public static Item fins_flat;
@@ -873,6 +873,10 @@ public class ModItems {
 	public static Item syringe_metal_super;
 	public static Item syringe_taint;
 	public static Item syringe_mkunicorn;
+	public static Item sample_empty; // Empty sample vial
+	public static Item sample_full; // Full/Seed/Infected sample (with metadata/state)
+	public static Item compact_disc; // New item for storing pathogen analysis data
+	public static Item compute_unit;
 	public static Item iv_empty;
 	public static Item iv_blood;
 	public static Item iv_xp_empty;
@@ -2788,7 +2792,7 @@ public class ModItems {
 
 		wiring_red_copper = new ItemWiring().setUnlocalizedName("wiring_red_copper").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":wiring_red_copper");
 		wrench = new ItemWrench(MainRegistry.tMatSteel).setUnlocalizedName("wrench").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":wrench");
-		
+
 		pellet_rtg_depleted = new ItemRTGPelletDepleted().setContainerItem(plate_iron).setUnlocalizedName("pellet_rtg_depleted").setCreativeTab(MainRegistry.controlTab);
 
 		pellet_rtg_radium = new ItemRTGPellet(3).setDecays(DepletedRTGMaterial.LEAD, (long) (RTGUtil.getLifespan(16.0F, HalfLifeType.LONG, false) * 1.5)).setUnlocalizedName("pellet_rtg_radium").setCreativeTab(MainRegistry.controlTab).setMaxStackSize(1).setTextureName(RefStrings.MODID + ":pellet_rtg_radium");
@@ -2960,8 +2964,13 @@ public class ModItems {
 		ItemSimpleConsumable.init();
 
 		//TODO: move all this crap to ItemSimpleConsumable
-		syringe_empty = new Item().setUnlocalizedName("syringe_empty").setFull3D().setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":syringe_empty");
+		syringe_empty = new com.hbm.items.machine.ItemFluidSyringe().setUnlocalizedName("syringe_empty").setFull3D().setCreativeTab(MainRegistry.consumableTab);
 		syringe_metal_empty = new Item().setUnlocalizedName("syringe_metal_empty").setFull3D().setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":syringe_metal_empty");
+		// Split samples into two items
+		sample_empty = new com.hbm.items.special.ItemSampleEmpty().setUnlocalizedName("sample_empty").setFull3D().setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":sample_empty");
+		sample_full = new com.hbm.items.special.ItemBloodVial().setUnlocalizedName("sample_full").setFull3D().setMaxStackSize(1).setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":sample_full");
+		compact_disc = new com.hbm.items.special.ItemCompactDisc().setUnlocalizedName("compact_disc").setFull3D().setMaxStackSize(1).setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":compact_disc");
+		compute_unit = new Item().setUnlocalizedName("compute_unit").setCreativeTab(MainRegistry.partsTab).setTextureName(RefStrings.MODID + ":compute_unit");
 		syringe_metal_stimpak = new ItemSyringe().setUnlocalizedName("syringe_metal_stimpak").setFull3D().setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":syringe_metal_stimpak");
 		syringe_metal_medx = new ItemSyringe().setUnlocalizedName("syringe_metal_medx").setFull3D().setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":syringe_metal_medx");
 		syringe_metal_psycho = new ItemSyringe().setUnlocalizedName("syringe_metal_psycho").setFull3D().setCreativeTab(MainRegistry.consumableTab).setTextureName(RefStrings.MODID + ":syringe_metal_psycho");
@@ -4927,7 +4936,7 @@ public class ModItems {
 		orange6 = new Item().setUnlocalizedName("orange6").setTextureName(RefStrings.MODID + ":orange6");
 		orange7 = new Item().setUnlocalizedName("orange7").setTextureName(RefStrings.MODID + ":orange7");
 		orange8 = new Item().setUnlocalizedName("orange8").setTextureName(RefStrings.MODID + ":orange8");
-		
+
 		nothing = new Item().setUnlocalizedName("nothing").setTextureName(RefStrings.MODID + ":nothing");
 		broken_item = new BrokenItem().setUnlocalizedName("broken_item").setTextureName(RefStrings.MODID + ":broken_item");
 
@@ -7104,11 +7113,17 @@ public class ModItems {
 		GameRegistry.registerItem(orange7, orange7.getUnlocalizedName());
 		GameRegistry.registerItem(orange8, orange8.getUnlocalizedName());
 		GameRegistry.registerItem(achievement_icon, achievement_icon.getUnlocalizedName());
-		
+
 		GameRegistry.registerItem(mysteryshovel, mysteryshovel.getUnlocalizedName());
 		GameRegistry.registerItem(memory, memory.getUnlocalizedName());
 		GameRegistry.registerItem(conveyor_wand, conveyor_wand.getUnlocalizedName());
-		
+
+		//Samples
+		GameRegistry.registerItem(sample_empty, sample_empty.getUnlocalizedName());
+		GameRegistry.registerItem(sample_full, sample_full.getUnlocalizedName());
+		GameRegistry.registerItem(compact_disc, compact_disc.getUnlocalizedName());
+		GameRegistry.registerItem(compute_unit, compute_unit.getUnlocalizedName());
+
 		GameRegistry.registerItem(nothing, nothing.getUnlocalizedName());
 		GameRegistry.registerItem(broken_item, broken_item.getUnlocalizedName());
 	}

@@ -4,7 +4,7 @@ import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 
 public class WeaponConfig {
-	
+
 	public static int ciwsHitrate = 50;
 
 	public static boolean dropCell = true;
@@ -12,9 +12,10 @@ public class WeaponConfig {
 	public static boolean dropStar = true;
 	public static boolean dropCrys = true;
 	public static boolean dropDead = true;
+	public static boolean dropSample = true;
 
 	public static boolean linearAnimations = false;
-	
+
 	public static void loadFromConfig(Configuration config) {
 
 		final String CATEGORY_MISSILE = CommonConfig.CATEGORY_MISSILE;
@@ -28,6 +29,7 @@ public class WeaponConfig {
 		dropStar = CommonConfig.createConfigBool(config, CATEGORY_DROPS, "10.02_dropStar", "Whether rigged star blaster cells should explode when dropped", true);
 		dropCrys = CommonConfig.createConfigBool(config, CATEGORY_DROPS, "10.04_dropCrys", "Whether xen crystals should move blocks when dropped", true);
 		dropDead = CommonConfig.createConfigBool(config, CATEGORY_DROPS, "10.05_dropDead", "Whether dead man's explosives should explode when dropped", true);
+		dropSample = CommonConfig.createConfigBool(config, CATEGORY_DROPS, "10.06_dropSample", "Whether pathogen samples should release airborne pathogens when dropped", true);
 
 		final String CATEGORY_WEAPONS = CommonConfig.CATEGORY_WEAPONS;
 		linearAnimations = CommonConfig.createConfigBool(config, CATEGORY_WEAPONS, "18.00_linearAnimations", "Should heavily stylised weapon animations be replaced with more conventional ones?", false);

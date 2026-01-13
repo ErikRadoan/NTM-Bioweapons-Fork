@@ -8,6 +8,8 @@ import org.apache.logging.log4j.Level;
 import com.hbm.config.GeneralConfig;
 import com.hbm.config.VersatileConfig;
 import com.hbm.extprop.HbmLivingProps;
+import com.hbm.extprop.pathogen.Pathogen;
+import com.hbm.extprop.pathogen.PathogenRegistry;
 import com.hbm.handler.ArmorModHandler;
 import com.hbm.interfaces.Spaghetti;
 import com.hbm.inventory.fluid.Fluids;
@@ -21,6 +23,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.EnumChatFormatting;
@@ -177,6 +180,7 @@ public class ItemSyringe extends Item {
 				world.playSoundAtEntity(player, "hbm:item.syringe", 1.0F, 1.0F);
 			}
 
+			// Always return both empties to player when consumed
 			if(!player.inventory.addItemStackToInventory(new ItemStack(ModItems.syringe_metal_empty))) {
 				player.dropPlayerItemWithRandomChoice(new ItemStack(ModItems.syringe_metal_empty, 1, 0), false);
 			}
@@ -244,6 +248,45 @@ public class ItemSyringe extends Item {
 	@Override
 	public boolean hitEntity(ItemStack stack, EntityLivingBase entity, EntityLivingBase entityPlayer) {
 		World world = entity.worldObj;
+
+		// Blood extraction with empty syringe
+		if(this == ModItems.syringe_empty) {
+			if(!world.isRemote) {
+				// Deal 1 heart of damage (2.0 damage points)
+				if(entityPlayer instanceof EntityPlayer) {
+					entity.attackEntityFrom(net.minecraft.util.DamageSource.causePlayerDamage((EntityPlayer)entityPlayer), 2.0F);
+				} else {
+					entity.attackEntityFrom(net.minecraft.util.DamageSource.generic, 2.0F);
+				}
+
+				// Create infected blood syringe with pathogen data
+				ItemStack bloodSyringe = new ItemStack(ModItems.syringe_empty, 1, com.hbm.inventory.fluid.Fluids.INFECTED_BLOOD.getID());
+				if(bloodSyringe.stackTagCompound == null) {
+					bloodSyringe.stackTagCompound = new NBTTagCompound();
+				}
+				// Store all pathogens currently carried by the target
+				List<Pathogen> pathogens = HbmLivingProps.getPathogens(entity);
+				bloodSyringe.stackTagCompound.setInteger("PathogenCount", pathogens.size());
+				for(int i = 0; i < pathogens.size(); i++) {
+					pathogens.get(i).save(bloodSyringe.stackTagCompound, i);
+				}
+
+				stack.stackSize--;
+				world.playSoundAtEntity(entity, "hbm:item.syringe", 1.0F, 1.0F);
+
+				if(entityPlayer instanceof EntityPlayer) {
+					EntityPlayer player = (EntityPlayer) entityPlayer;
+					if(!player.inventory.addItemStackToInventory(bloodSyringe)) {
+						player.dropPlayerItemWithRandomChoice(bloodSyringe, false);
+					}
+					// Give back empty syringe to the user when collecting blood
+					if(!player.inventory.addItemStackToInventory(new ItemStack(ModItems.syringe_empty))) {
+						player.dropPlayerItemWithRandomChoice(new ItemStack(ModItems.syringe_empty, 1, 0), false);
+					}
+				}
+			}
+			return true;
+		}
 
 		if(this == ModItems.syringe_metal_stimpak && !VersatileConfig.hasPotionSickness(entity)) {
 			if(!world.isRemote) {
@@ -340,9 +383,16 @@ public class ItemSyringe extends Item {
 				HbmLivingProps.setContagion(entity, 3 * 60 * 60 * 20);
 				world.playSoundAtEntity(entity, "hbm:item.syringe", 1.0F, 1.0F);
 				stack.stackSize--;
-				
+
 				if(GeneralConfig.enableExtendedLogging)
 					MainRegistry.logger.log(Level.INFO, "[MKU] " + entityPlayer.getCommandSenderName() + " used an MKU syringe!");
+				// Always return an empty syringe to the attacker
+				if(entityPlayer instanceof EntityPlayer) {
+					EntityPlayer player = (EntityPlayer) entityPlayer;
+					if(!player.inventory.addItemStackToInventory(new ItemStack(ModItems.syringe_empty))) {
+						player.dropPlayerItemWithRandomChoice(new ItemStack(ModItems.syringe_empty, 1, 0), false);
+					}
+				}
 			}
 		}
 

@@ -54,10 +54,16 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GLContext;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class ModEventHandlerRenderer {
 
 	private static ModelMan manlyModel;
 	private static boolean[] partsHidden = new boolean[7];
+
+	// Cache for entity renderer models to avoid reflection on every frame
+	private static final Map<Class<?>, java.lang.reflect.Field> modelFieldCache = new HashMap<>();
 
 	@SubscribeEvent
 	public void onRenderTickPre(TickEvent.RenderTickEvent event) { }
@@ -163,7 +169,7 @@ public class ModEventHandlerRenderer {
 					0.1F + biped.bipedHead.rotateAngleY;
 			renderer.modelArmorChestplate.bipedRightArm.rotateAngleY = renderer.modelArmor.bipedRightArm.rotateAngleY = biped.bipedRightArm.rotateAngleY =
 					-0.5F + biped.bipedHead.rotateAngleY;
-			
+
 			if(!isManly) {
 				AbstractClientPlayer acp = (AbstractClientPlayer) player;
 				Minecraft.getMinecraft().getTextureManager().bindTexture(acp.getLocationSkin());
@@ -202,6 +208,38 @@ public class ModEventHandlerRenderer {
 			EnumPlayerPart type = EnumPlayerPart.values()[j];
 			if(partsHidden[j]) {
 				getBoxFromType(renderer, type).isHidden = false;
+			}
+		}
+
+		// Render pathogen skin overlays
+		renderPathogenOverlays(event);
+	}
+
+	/**
+	 * Renders visual pathogen symptoms on the player model
+	 */
+	private void renderPathogenOverlays(RenderPlayerEvent.Post event) {
+		EntityPlayer player = event.entityPlayer;
+
+		// Get pathogen data from player
+		java.util.List<com.hbm.extprop.pathogen.Pathogen> pathogens = com.hbm.extprop.HbmLivingProps.getPathogens(player);
+		if(pathogens == null || pathogens.isEmpty()) return;
+
+		// Render rash for each pathogen that implements IVisualPathogen
+		for(com.hbm.extprop.pathogen.Pathogen pathogen : pathogens) {
+			if(pathogen instanceof com.hbm.extprop.pathogen.IVisualPathogen) {
+				com.hbm.extprop.pathogen.IVisualPathogen visual = (com.hbm.extprop.pathogen.IVisualPathogen) pathogen;
+				int infectedTime = pathogen.getInfectedTime();
+
+				if(visual.shouldRenderRash(player, infectedTime)) {
+					com.hbm.render.util.RashRenderer.RashTexture rash = visual.getRashTexture(player, infectedTime);
+					if(rash != null) {
+						float progress = visual.getRashProgress(player, infectedTime);
+						float alpha = visual.getRashAlpha(player, infectedTime);
+						boolean glowing = visual.isRashGlowing(player, infectedTime);
+						com.hbm.render.util.RashRenderer.renderForPlayer(player, event.renderer, rash, progress, alpha, glowing, event.partialRenderTick);
+					}
+				}
 			}
 		}
 	}
@@ -411,14 +449,14 @@ public class ModEventHandlerRenderer {
 
 	@SubscribeEvent
 	public void onDrawHighlight(DrawBlockHighlightEvent event) {
-		
+
 		EntityPlayer player = MainRegistry.proxy.me();
 		if(player.getHeldItem() != null && player.getHeldItem().getItem() == ModItems.gun_drill) {
 			XFactoryDrill.drawBlockHighlight(player, player.getHeldItem(), event.partialTicks);
 			event.setCanceled(true);
 			return;
 		}
-		
+
 		MovingObjectPosition mop = event.target;
 
 		if(mop != null && mop.typeOfHit == mop.typeOfHit.BLOCK) {
@@ -666,5 +704,91 @@ public class ModEventHandlerRenderer {
 		}
 
 		return Vec3.createVectorHelper(r, g, b);
+	}
+
+	/**
+	 * Renders pathogen skin overlays on all living entities (not just players)
+	 */
+	@SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
+	public void onRenderLivingPost(net.minecraftforge.client.event.RenderLivingEvent.Post event) {
+		// Skip players as they're handled by RenderPlayerEvent.Post
+		if(event.entity instanceof EntityPlayer) return;
+
+		net.minecraft.entity.EntityLivingBase entity = event.entity;
+
+		// Get pathogen data from entity
+		java.util.List<com.hbm.extprop.pathogen.Pathogen> pathogens = com.hbm.extprop.HbmLivingProps.getPathogens(entity);
+		if(pathogens == null || pathogens.isEmpty()) return;
+
+		// Check if any pathogen needs rendering before doing expensive operations
+		boolean needsRendering = false;
+		for(com.hbm.extprop.pathogen.Pathogen pathogen : pathogens) {
+			if(pathogen instanceof com.hbm.extprop.pathogen.IVisualPathogen) {
+				com.hbm.extprop.pathogen.IVisualPathogen visual = (com.hbm.extprop.pathogen.IVisualPathogen) pathogen;
+				if(visual.shouldRenderRash(entity, pathogen.getInfectedTime())) {
+					needsRendering = true;
+					break;
+				}
+			}
+		}
+
+		if(!needsRendering) return;
+
+		// Get the model using cached reflection
+		Class<?> rendererClass = event.renderer.getClass();
+		java.lang.reflect.Field mainModelField = modelFieldCache.get(rendererClass);
+
+		if(mainModelField == null) {
+			try {
+				// Try to find the field in the class hierarchy
+				Class<?> currentClass = rendererClass;
+				while(currentClass != null && mainModelField == null) {
+					try {
+						mainModelField = currentClass.getDeclaredField("mainModel");
+						mainModelField.setAccessible(true);
+						modelFieldCache.put(rendererClass, mainModelField);
+						break;
+					} catch(NoSuchFieldException e) {
+						// Try parent class
+						currentClass = currentClass.getSuperclass();
+					}
+				}
+			} catch(Exception e) {
+				// Cache a null to avoid retrying
+				modelFieldCache.put(rendererClass, null);
+				return;
+			}
+		}
+
+		if(mainModelField == null) return;
+
+		try {
+			net.minecraft.client.model.ModelBase modelBase = (net.minecraft.client.model.ModelBase) mainModelField.get(event.renderer);
+
+			if(!(modelBase instanceof ModelBiped)) return;
+
+			ModelBiped model = (ModelBiped) modelBase;
+
+			// Render rash for each pathogen that implements IVisualPathogen
+			for(com.hbm.extprop.pathogen.Pathogen pathogen : pathogens) {
+				if(pathogen instanceof com.hbm.extprop.pathogen.IVisualPathogen) {
+					com.hbm.extprop.pathogen.IVisualPathogen visual = (com.hbm.extprop.pathogen.IVisualPathogen) pathogen;
+					int infectedTime = pathogen.getInfectedTime();
+
+					if(visual.shouldRenderRash(entity, infectedTime)) {
+						com.hbm.render.util.RashRenderer.RashTexture rash = visual.getRashTexture(entity, infectedTime);
+						if(rash != null) {
+							float progress = visual.getRashProgress(entity, infectedTime);
+							float alpha = visual.getRashAlpha(entity, infectedTime);
+							boolean glowing = visual.isRashGlowing(entity, infectedTime);
+
+							com.hbm.render.util.RashRenderer.renderForEntity(entity, model, rash, progress, alpha, glowing, 0.0F);
+						}
+					}
+				}
+			}
+		} catch(Exception e) {
+			// Silently fail
+		}
 	}
 }

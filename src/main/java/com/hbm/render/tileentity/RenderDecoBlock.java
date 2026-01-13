@@ -44,7 +44,7 @@ public class RenderDecoBlock extends TileEntitySpecialRenderer {
 		if(b == ModBlocks.steel_roof) {
 			this.bindTexture(texture3);
 		}
-		if(b == ModBlocks.broadcaster_pc) {
+		if(b == ModBlocks.broadcaster_pc || b == ModBlocks.illumina_sequencer) {
 			this.bindTexture(texture6);
 			switch(tileentity.getBlockMetadata())
 			{
@@ -82,7 +82,7 @@ public class RenderDecoBlock extends TileEntitySpecialRenderer {
 
 		GL11.glPushMatrix();
 			if(b == ModBlocks.steel_roof) this.model3.renderModel(0.0625F);
-			if(b == ModBlocks.broadcaster_pc) this.model6.renderModel(0.0625F);
+			if(b == ModBlocks.broadcaster_pc || b == ModBlocks.illumina_sequencer) this.model6.renderModel(0.0625F);
 			if(b == ModBlocks.radiobox) this.model7.renderModel(0.0625F, tileentity.getBlockMetadata() > 5 ? 160 : 20);
 			if(b == ModBlocks.radiorec) this.model6.renderModel(0.0625F);
 		GL11.glPopMatrix();
